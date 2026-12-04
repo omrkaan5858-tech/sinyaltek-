@@ -1,0 +1,31 @@
+name: Modu derle
+on: [push, workflow_dispatch]
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Arsivi ac
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q unar
+          for a in *.rar *.zip; do
+            if [ -f "$a" ]; then unar -f -D -o proje "$a"; fi
+          done
+          for z in $(find proje -name "*.zip"); do unar -f -D -o proje "$z"; done
+          echo "PROJE=$(dirname "$(find proje -name gradlew -print -quit)")" >> $GITHUB_ENV
+      - name: Derle
+        run: |
+          cd "$PROJE"
+          sed -i 's/ -Djavax.net.ssl.trustStoreType=Windows-ROOT//; /systemProp.javax.net.ssl/d' gradle.properties
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/cikti"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/cikti/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SinyalTek-mod
+          path: cikti/*.jar

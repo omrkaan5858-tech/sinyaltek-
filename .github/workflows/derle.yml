@@ -4,7 +4,8 @@ jobs:
   derle:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Dosyalari indir
+        run: git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
